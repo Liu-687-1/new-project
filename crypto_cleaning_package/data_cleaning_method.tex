@@ -1,0 +1,63 @@
+\section{Data Cleaning}
+
+The study uses daily cryptocurrency market data. The raw files include
+\texttt{crypto1.csv} to \texttt{crypto5.csv}, as well as the compressed files
+\texttt{coin.zip} and \texttt{excel.rar}. All compressed files were extracted
+before processing. The file \texttt{coin.zip} contains eight aggregate CSV files.
+The file \texttt{excel.rar} contains 2,921 single-coin Excel files. The coin list
+in \texttt{excel.rar} is identical to the coin list in \texttt{coin.zip}. Therefore,
+the aggregate CSV files from \texttt{coin.zip} were used in the main cleaning step.
+This avoids duplicate observations.
+
+The raw files use two data formats. The fields were standardized to coin name,
+date, price, open, high, low, close, volume, market capitalization, data source,
+and source file. For the CoinGecko files, the price variable is \texttt{price}.
+The date is taken from the first ten characters of \texttt{snapped\_at}. For the
+CoinMarketCap files, the price variable is \texttt{close}. The date is taken from
+the first ten characters of \texttt{timestamp}. All numeric variables were converted
+to numeric type. Invalid numeric values were coded as missing. Observations with a
+missing coin name or a missing date were removed.
+
+The sample keeps only observations with market capitalization of at least
+1,000,000 USD. The filter is
+\[
+  MarketCap_{i,t} \geq 1{,}000{,}000 .
+\]
+Here, $MarketCap_{i,t}$ denotes the market capitalization of coin $i$ on day $t$.
+After filtering, exact duplicate observations were removed. Duplicates were defined
+by coin name, date, price, volume, market capitalization, data source, and source
+file. The final cleaned sample contains 3,102,730 observations and 4,064 coins.
+
+Daily price changes were then computed. For each coin and each data source, the
+observations were sorted by date. The daily price change is
+\[
+  \Delta P_{i,t}=P_{i,t}-P_{i,t-1}.
+\]
+Here, $P_{i,t}$ denotes the price of coin $i$ on day $t$. The daily percentage
+change is
+\[
+  R_{i,t}=\frac{P_{i,t}-P_{i,t-1}}{P_{i,t-1}} .
+\]
+If the lagged price is missing or equal to zero, the percentage change is coded as
+missing.
+
+Observations with zero market capitalization were not included in the one-million
+market-cap sample. They were kept in a separate table for documentation. In total,
+2,220,327 zero-market-cap observations were identified. These observations cover
+6,644 unique coins. The zero values were classified into four groups: missing
+historical market-cap records, missing or unverified circulating supply, low trading
+activity, and insufficient valid market data. The classification follows the standard
+definition
+\[
+  MarketCap = Price \times CirculatingSupply .
+\]
+If price and volume are present but market capitalization is always zero, the likely
+reason is that circulating supply is missing or unverified. If the same coin has
+positive market capitalization on other dates, the zero value is treated as a
+historical data gap.
+
+The cleaned data were exported to one Excel workbook. Since one Excel sheet has a
+row limit, the cleaned data were split across four worksheets. The workbook also
+contains a source summary, a zero-market-cap summary, and a general summary sheet.
+The full cleaning script is provided as an appendix file:
+\texttt{process\_crypto\_data.py}.
